@@ -13,7 +13,7 @@ Projeto separado para teste e aprovação. Não tem relação com o app de encom
 - Resumo de produção por data de retirada.
 - Configuração da empresa: nome, WhatsApp, endereço, logomarca e sinal padrão.
 - Exportação em CSV, backup em JSON e importação de backup.
-- Ativação simulada com o código `PASCOA2027`, validade, simulação de vencimento e renovação.
+- Ativação simulada com o código `PASCOA2027`, validade fixa da demonstração e simulação de vencimento, sem botão para a cliente prorrogar.
 
 ## Como instalar para testar
 
@@ -28,4 +28,4 @@ Depois da primeira abertura, o app pode abrir offline. Os dados ficam salvos som
 - A ativação é apenas uma simulação local; não é bloqueio real de mensalidade.
 - Trocar de celular ou limpar os dados do navegador apaga os pedidos, salvo se o backup tiver sido exportado.
 
-Versão: v1.0.0
+Versão: v1.0.1

@@ -100,7 +100,7 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;ove
     <label>WhatsApp da empresa</label><input id="cfgWhatsapp" inputmode="tel">
     <label>Endereço</label><input id="cfgAddress">
     <label>Logomarca (foto)</label><input id="cfgLogo" type="file" accept="image/*">
-    <div class="grid"><div><label>Sinal padrão (%)</label><input id="cfgDeposit" type="number" min="0" max="100"></div><div><label>Validade da ativação</label><input id="cfgValidUntil" type="date"></div></div>
+    <div class="grid"><div><label>Sinal padrão (%)</label><input id="cfgDeposit" type="number" min="0" max="100"></div><div><label>Validade da ativação</label><input id="cfgValidUntil" type="date" readonly></div></div>
     <h3>Cardápio e preços editáveis</h3><div id="priceList"></div>
     <div class="actions"><button class="btn" id="saveConfig" type="button">Salvar configuração</button></div>
   </div>
@@ -108,13 +108,13 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;ove
     <h2>Ativação — somente demonstração</h2>
     <p class="notice">Código de teste: <b>PASCOA2027</b>. Nesta versão ele é apenas simulado no aparelho e não bloqueia de verdade quem deixar de pagar. O bloqueio real exige a versão com nuvem.</p>
     <label>Código de ativação</label><input id="activationCode" placeholder="Digite PASCOA2027">
-    <div class="actions"><button class="btn" id="activateBtn" type="button">Ativar</button><button class="btn secondary" id="simulateExpire" type="button">Simular vencimento</button><button class="btn secondary" id="renewBtn" type="button">Renovar +30 dias</button></div>
-    <p class="small">Quando pausado, a demonstração permite consultar e exportar, mas bloqueia cadastrar, editar e importar.</p>
+    <div class="actions"><button class="btn" id="activateBtn" type="button">Ativar</button><button class="btn secondary" id="simulateExpire" type="button">Simular vencimento</button></div>
+    <p class="small">A cliente não prorroga a validade nesta tela. Quando pausado, a demonstração permite consultar e exportar, mas bloqueia cadastrar, editar e importar.</p>
   </div>
   <div class="card">
     <h2>Dados de teste</h2>
     <div class="actions"><button class="btn secondary" id="restoreSamples" type="button">Restaurar pedidos de exemplo</button><button class="btn danger" id="clearSamples" type="button">Apagar só os exemplos</button></div>
-    <p class="small">Versão de teste v1.0.0 — projeto separado, sem relação com o app de encomendas de bolos e doces.</p>
+    <p class="small">Versão de teste v1.0.1 — projeto separado, sem relação com o app de encomendas de bolos e doces.</p>
   </div>
 </section>
 </div>
@@ -212,11 +212,10 @@ $('exportCsv').onclick=()=>{const rows=[['Cliente','WhatsApp','Produto','Qtd','P
 $('exportBackup').onclick=()=>download('backup-pascoa-encomendas.json',JSON.stringify(state,null,2),'application/json');
 $('importBackup').onchange=e=>{if(isPaused())return;const f=e.target.files[0];if(!f)return;f.text().then(t=>{const data=JSON.parse(t);if(!data.config||!Array.isArray(data.orders))throw new Error('arquivo inválido');state=data;save();alert('Backup importado.');}).catch(()=>alert('Não foi possível importar este backup.'));};
 $('cfgLogo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{state.config.logo=r.result;save();};r.readAsDataURL(f);};
-$('saveConfig').onclick=()=>{state.config.company=$('cfgCompany').value.trim()||'Doces da Ana';state.config.whatsapp=$('cfgWhatsapp').value.trim();state.config.address=$('cfgAddress').value.trim();state.config.depositPct=+$('cfgDeposit').value;state.config.validUntil=$('cfgValidUntil').value;
+$('saveConfig').onclick=()=>{state.config.company=$('cfgCompany').value.trim()||'Doces da Ana';state.config.whatsapp=$('cfgWhatsapp').value.trim();state.config.address=$('cfgAddress').value.trim();state.config.depositPct=+$('cfgDeposit').value;
  document.querySelectorAll('[data-price]').forEach(i=>{product(i.dataset.price).price=+i.value;});$('depositPct').value=state.config.depositPct;save();alert('Configuração salva neste aparelho.');};
 $('activateBtn').onclick=()=>{if($('activationCode').value.trim().toUpperCase()!=='PASCOA2027')return alert('Código inválido. Na demonstração, use PASCOA2027.');state.config.activated=true;if(isPaused())state.config.validUntil='2027-03-31';save();alert('Demonstração ativada.');};
 $('simulateExpire').onclick=()=>{state.config.validUntil=new Date(Date.now()-86400000).toISOString().slice(0,10);save();};
-$('renewBtn').onclick=()=>{const base=isPaused()?new Date():new Date(state.config.validUntil+'T12:00:00');base.setDate(base.getDate()+30);state.config.validUntil=base.toISOString().slice(0,10);state.config.activated=true;save();};
 $('clearSamples').onclick=()=>{state.orders=state.orders.filter(o=>!o.sample);save();};
 $('restoreSamples').onclick=()=>{state.orders=[...state.orders.filter(o=>!o.sample),...sampleOrders()];save();};
 $('depositPct').value=state.config.depositPct;$('date').value='2027-03-25';
