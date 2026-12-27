@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Páscoa Encomendas — Demonstração</title>
+<meta name="description" content="Demonstração instalável de app de encomendas de Páscoa.">
+<meta name="theme-color" content="#5b2c1a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Páscoa Encomendas">
+<style>
+:root{--brown:#5b2c1a;--gold:#c9973f;--cream:#fff7ea;--pink:#f7d9dc;--green:#dcebd2;--ink:#2b211c;--muted:#75665e;--line:#ead9c8;--red:#a33b32;--ok:#2e6b34}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3e7d7;color:var(--ink)}
+.wrap{max-width:760px;margin:0 auto;padding:12px 12px 92px}
+header{background:linear-gradient(135deg,#fffaf2,#f7d9dc);border:1px solid var(--line);border-radius:22px;padding:18px;text-align:center;box-shadow:0 8px 24px rgba(91,44,26,.12)}
+.logo{width:92px;height:92px;object-fit:cover;border-radius:50%;border:4px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.15);background:#fff}
+.egg{width:92px;height:92px;margin:auto;border-radius:50% 50% 48% 48%/58% 58% 42% 42%;background:radial-gradient(circle at 35% 25%,#fff 0 12%,transparent 13%),linear-gradient(160deg,#8a4b2a,#5b2c1a);display:grid;place-items:center;color:#fff;font-size:42px;border:4px solid #fff}
+h1{margin:10px 0 2px;color:var(--brown);font-size:28px}.sub{color:var(--muted);margin:0}.badge{display:inline-block;background:var(--brown);color:#fff;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;margin-top:10px}
+.status{margin-top:12px;padding:10px;border-radius:14px;background:#fff;border:1px solid var(--line);font-weight:650}.status.paused{background:#fdecec;color:var(--red);border-color:#f2c1bd}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;width:min(736px,calc(100% - 20px));display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:rgba(255,250,242,.96);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 10px 28px rgba(0,0,0,.16);z-index:10}
+nav button{border:0;background:transparent;padding:11px 4px;border-radius:13px;font-weight:750;color:var(--brown);font-size:14px}nav button.active{background:var(--brown);color:#fff}
+section{display:none;margin-top:14px}section.active{display:block}.card{background:#fffaf2;border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 5px 16px rgba(91,44,26,.07)}
+h2{color:var(--brown);margin:2px 0 12px;font-size:21px}h3{color:var(--brown);margin:14px 0 8px}label{display:block;font-weight:700;margin:12px 0 5px;color:#4a352b}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d9c3ad;border-radius:12px;background:#fff;font:inherit}textarea{min-height:76px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}@media(max-width:560px){.grid,.grid3{grid-template-columns:1fr}}
+.btn{display:inline-block;border:0;border-radius:13px;padding:12px 15px;background:var(--brown);color:#fff;font-weight:800;text-decoration:none;text-align:center;cursor:pointer;font:inherit}.btn.secondary{background:#efe0cf;color:var(--brown)}.btn.green{background:#2e7d43}.btn.danger{background:#fff;color:var(--red);border:1px solid #e5b4af}.btn:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.actions .btn{flex:1}
+.money{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.money div{background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.money b{display:block;color:var(--brown);font-size:18px}.money span{font-size:13px;color:var(--muted)}
+.order{border:1px solid var(--line);border-radius:16px;padding:13px;margin:10px 0;background:#fff}.order h3{margin:0 0 5px}.meta{color:var(--muted);line-height:1.45}.tag{display:inline-block;background:var(--green);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:750}.tag.sample{background:var(--pink)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}th,td{padding:10px;border-bottom:1px solid #f0e2d2;text-align:left}th{background:var(--brown);color:#fff}.right{text-align:right}.small{font-size:13px;color:var(--muted);line-height:1.45}.notice{background:#fff3cd;border:1px solid #ecd28a;border-radius:14px;padding:11px;line-height:1.45}
+.hidden{display:none!important}.price-row{display:grid;grid-template-columns:1fr 130px;gap:8px;align-items:center;margin:8px 0}.price-row label{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div id="logoBox"><div class="egg">🥚</div></div>
+  <h1 id="companyName">Doces da Ana</h1>
+  <p class="sub" id="companySub">Encomendas de Páscoa 2027</p>
+  <span class="badge">DEMONSTRAÇÃO PARA TESTE</span>
+  <div id="activationStatus" class="status"></div>
+  <div class="actions">
+    <button id="installBtn" class="btn hidden" type="button">Instalar app no celular</button>
+    <button id="installHelpBtn" class="btn secondary" type="button">Como instalar</button>
+  </div>
+  <p id="installHelp" class="small hidden">Android/Chrome: toque em “Instalar app” ou nos três pontos do navegador e escolha “Instalar aplicativo”. iPhone/Safari: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>
+</header>
+
+<section id="tab-new" class="active">
+  <div class="card">
+    <h2>Novo pedido de Páscoa</h2>
+    <form id="orderForm">
+      <input type="hidden" id="orderId">
+      <label>Nome da cliente</label><input id="customer" required autocomplete="name" placeholder="Ex.: Maria Silva">
+      <label>WhatsApp da cliente</label><input id="phone" inputmode="tel" autocomplete="tel" placeholder="(14) 99999-9999">
+      <label>Produto</label><select id="product" required></select>
+      <div class="grid">
+        <div><label>Quantidade</label><input id="qty" type="number" min="1" step="1" value="1" required></div>
+        <div><label>Preço unitário (R$)</label><input id="unitPrice" type="number" min="0" step="0.01" required></div>
+      </div>
+      <div class="grid">
+        <div><label>Data de retirada/entrega</label><input id="date" type="date" required></div>
+        <div><label>Hora</label><input id="time" type="time" value="10:00"></div>
+      </div>
+      <div class="grid3">
+        <div><label>Sinal (%)</label><input id="depositPct" type="number" min="0" max="100" step="1"></div>
+        <div><label>Forma do sinal</label><select id="payment"><option>Pix</option><option>Cartão</option><option>Dinheiro</option><option>A combinar</option></select></div>
+        <div><label>Entrega</label><select id="delivery"><option>Retirada</option><option>Entrega</option></select></div>
+      </div>
+      <label>Observações</label><textarea id="notes" placeholder="Sabor, nome na tag, endereço, alergia, etc."></textarea>
+      <div class="money"><div><span>Total</span><b id="totalOut">R$ 0,00</b></div><div><span>Sinal</span><b id="depositOut">R$ 0,00</b></div><div><span>Restante</span><b id="balanceOut">R$ 0,00</b></div></div>
+      <div class="actions"><button id="saveBtn" class="btn" type="submit">Salvar pedido</button><button id="cancelEditBtn" class="btn secondary hidden" type="button">Cancelar edição</button></div>
+    </form>
+  </div>
+</section>
+
+<section id="tab-orders">
+  <div class="card">
+    <h2>Pedidos</h2>
+    <div class="grid"><div><label>Buscar</label><input id="search" placeholder="Cliente, produto ou telefone"></div><div><label>Data</label><input id="filterDate" type="date"></div></div>
+    <div class="actions"><button class="btn secondary" id="clearFilter" type="button">Limpar filtros</button><button class="btn secondary" id="exportCsv" type="button">Exportar planilha CSV</button><button class="btn secondary" id="exportBackup" type="button">Exportar backup</button></div>
+    <label>Importar backup JSON</label><input id="importBackup" type="file" accept="application/json,.json">
+    <p class="small">Os pedidos desta demonstração ficam salvos somente neste aparelho/navegador. Exporte o backup para não perder os testes.</p>
+    <div id="ordersList"></div>
+  </div>
+</section>
+
+<section id="tab-production">
+  <div class="card"><h2>Resumo de produção</h2><div id="production"></div></div>
+</section>
+
+<section id="tab-config">
+  <div class="card">
+    <h2>Configuração da cliente</h2>
+    <label>Nome da empresa</label><input id="cfgCompany">
+    <label>WhatsApp da empresa</label><input id="cfgWhatsapp" inputmode="tel">
+    <label>Endereço</label><input id="cfgAddress">
+    <label>Logomarca (foto)</label><input id="cfgLogo" type="file" accept="image/*">
+    <div class="grid"><div><label>Sinal padrão (%)</label><input id="cfgDeposit" type="number" min="0" max="100"></div><div><label>Validade da ativação</label><input id="cfgValidUntil" type="date"></div></div>
+    <h3>Cardápio e preços editáveis</h3><div id="priceList"></div>
+    <div class="actions"><button class="btn" id="saveConfig" type="button">Salvar configuração</button></div>
+  </div>
+  <div class="card">
+    <h2>Ativação — somente demonstração</h2>
+    <p class="notice">Código de teste: <b>PASCOA2027</b>. Nesta versão ele é apenas simulado no aparelho e não bloqueia de verdade quem deixar de pagar. O bloqueio real exige a versão com nuvem.</p>
+    <label>Código de ativação</label><input id="activationCode" placeholder="Digite PASCOA2027">
+    <div class="actions"><button class="btn" id="activateBtn" type="button">Ativar</button><button class="btn secondary" id="simulateExpire" type="button">Simular vencimento</button><button class="btn secondary" id="renewBtn" type="button">Renovar +30 dias</button></div>
+    <p class="small">Quando pausado, a demonstração permite consultar e exportar, mas bloqueia cadastrar, editar e importar.</p>
+  </div>
+  <div class="card">
+    <h2>Dados de teste</h2>
+    <div class="actions"><button class="btn secondary" id="restoreSamples" type="button">Restaurar pedidos de exemplo</button><button class="btn danger" id="clearSamples" type="button">Apagar só os exemplos</button></div>
+    <p class="small">Versão de teste v1.0.0 — projeto separado, sem relação com o app de encomendas de bolos e doces.</p>
+  </div>
+</section>
+</div>
+
+<nav>
+  <button data-tab="new" class="active" type="button">Novo pedido</button>
+  <button data-tab="orders" type="button">Pedidos</button>
+  <button data-tab="production" type="button">Produção</button>
+  <button data-tab="config" type="button">Configuração</button>
+</nav>
+
+<script>
+const KEY='pascoaEncomendasPwaV1';
+const defaultProducts=[
+ {id:'brig250',name:'Ovo de colher Brigadeiro com Brownie 250g',price:62},
+ {id:'brig350',name:'Ovo de colher Brigadeiro com Brownie 350g',price:79},
+ {id:'ninho250',name:'Ovo de colher Ninho com Creme de Avelã 250g',price:65},
+ {id:'ninho350',name:'Ovo de colher Ninho com Creme de Avelã 350g',price:85},
+ {id:'mara250',name:'Ovo de colher Maracujá 250g',price:62},
+ {id:'mara350',name:'Ovo de colher Maracujá 350g',price:79},
+ {id:'pist350',name:'Ovo trufado Pistache Crocante 350g',price:109},
+ {id:'kit4',name:'Kit 4 Mini Ovos de Colher',price:75},
+ {id:'trad200',name:'Ovo Tradicional com Bombons 200g',price:52},
+ {id:'caca',name:'Kit Caça aos Ovos — 6 mini ovos',price:69}
+];
+function sampleOrders(){return [
+ ['Maria Silva','(14) 99911-0001','ninho350',2,'2027-03-25','10:00','Tag: Ana'],
+ ['Joana Costa','(14) 99911-0002','brig350',1,'2027-03-25','11:00',''],
+ ['Paula Mendes','(14) 99911-0003','kit4',3,'2027-03-26','09:30','Para presentear'],
+ ['Carla Souza','(14) 99911-0004','pist350',1,'2027-03-26','15:00','Lote limitado'],
+ ['Fernanda Lima','(14) 99911-0005','caca',2,'2027-03-27','10:00','Crianças: Pedro e Lucas'],
+ ['Renata Alves','(14) 99911-0006','mara350',1,'2027-03-27','12:00',''],
+ ['Beatriz Rocha','(14) 99911-0007','ninho250',4,'2027-03-27','16:00',''],
+ ['Aline Prado','(14) 99911-0008','trad200',2,'2027-03-28','09:00',''],
+ ['Juliana Freitas','(14) 99911-0009','brig250',2,'2027-03-28','10:30',''],
+ ['Patrícia Gomes','(14) 99911-0010','kit4',1,'2027-03-28','11:00','']
+].map((a,i)=>({id:'sample-'+(i+1),sample:true,customer:a[0],phone:a[1],productId:a[2],qty:a[3],unitPrice:defaultProducts.find(p=>p.id===a[2]).price,date:a[4],time:a[5],depositPct:50,payment:'Pix',delivery:'Retirada',notes:a[6]}));}
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+if(!state||!state.config){state={config:{company:'Doces da Ana',whatsapp:'',address:'',logo:'',depositPct:50,validUntil:'2027-03-31',activated:true,products:defaultProducts},orders:sampleOrders()};}
+const $=id=>document.getElementById(id);
+const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const product=id=>state.config.products.find(p=>p.id===id)||{name:'Produto removido',price:0};
+const isPaused=()=>!state.config.activated || new Date(state.config.validUntil+'T23:59:59')<new Date();
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render();}
+function totals(o){const total=o.qty*o.unitPrice,dep=total*o.depositPct/100;return{total,dep,balance:total-dep};}
+function render(){
+ $('companyName').textContent=state.config.company||'Doces da Ana';
+ $('companySub').textContent=(state.config.address||'Encomendas de Páscoa 2027');
+ $('logoBox').innerHTML=state.config.logo?`<img class="logo" src="${state.config.logo}" alt="Logomarca">`:'<div class="egg">🥚</div>';
+ const paused=isPaused(),valid=new Date(state.config.validUntil+'T12:00:00').toLocaleDateString('pt-BR');
+ $('activationStatus').className='status'+(paused?' paused':'');
+ $('activationStatus').textContent=paused?`Acesso pausado na demonstração. Dados preservados; regularize para voltar a cadastrar.`:`Demonstração ativa até ${valid}.`;
+ $('saveBtn').disabled=paused;$('importBackup').disabled=paused;
+ const sel=$('product'),current=sel.value;
+ sel.innerHTML=state.config.products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.price)}</option>`).join('');
+ if(current&&product(current).id)sel.value=current;
+ if(!$('unitPrice').value)$('unitPrice').value=product(sel.value).price;
+ calc();renderOrders();renderProduction();renderConfig();
+}
+function calc(){const total=(+$('qty').value||0)*(+$('unitPrice').value||0),dep=total*(+$('depositPct').value||0)/100;$('totalOut').textContent=money(total);$('depositOut').textContent=money(dep);$('balanceOut').textContent=money(total-dep);}
+function renderOrders(){
+ const q=$('search').value.toLowerCase(),d=$('filterDate').value;
+ const list=state.orders.filter(o=>(!d||o.date===d)&&(!q||JSON.stringify(o).toLowerCase().includes(q)||product(o.productId).name.toLowerCase().includes(q))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ $('ordersList').innerHTML=list.length?list.map(o=>{const t=totals(o),digits=o.phone.replace(/\D/g,''),wa=digits?`https://wa.me/${digits.startsWith('55')?digits:'55'+digits}`:'#';
+ return `<article class="order"><h3>${esc(o.customer)} ${o.sample?'<span class="tag sample">exemplo</span>':''}</h3><div class="meta"><b>${o.qty}× ${esc(product(o.productId).name)}</b><br>${new Date(o.date+'T12:00:00').toLocaleDateString('pt-BR')} às ${esc(o.time)} • ${esc(o.delivery)}<br>Total ${money(t.total)} • Sinal ${money(t.dep)} • Restante ${money(t.balance)}<br>${esc(o.phone)} ${o.notes?'• '+esc(o.notes):''}</div><div class="actions"><a class="btn green" href="${wa}" target="_blank" rel="noopener">WhatsApp</a><button class="btn secondary" onclick="editOrder('${o.id}')" ${isPaused()?'disabled':''}>Editar</button><button class="btn danger" onclick="deleteOrder('${o.id}')" ${isPaused()?'disabled':''}>Excluir</button></div></article>`;}).join(''):'<p class="small">Nenhum pedido encontrado.</p>';
+}
+function renderProduction(){
+ const by={};state.orders.forEach(o=>{by[o.date]=by[o.date]||{};by[o.date][o.productId]=(by[o.date][o.productId]||0)+o.qty;});
+ const dates=Object.keys(by).sort();
+ $('production').innerHTML=dates.length?dates.map(d=>{let total=0;const rows=Object.entries(by[d]).map(([id,q])=>{total+=q;return `<tr><td>${esc(product(id).name)}</td><td class="right"><b>${q}</b></td></tr>`;}).join('');
+ return `<h3>${new Date(d+'T12:00:00').toLocaleDateString('pt-BR')} — ${total} unidade(s)</h3><table><tr><th>Produto</th><th class="right">Qtd.</th></tr>${rows}</table>`;}).join(''):'<p class="small">Sem pedidos para produzir.</p>';
+}
+function renderConfig(){
+ if(document.activeElement?.id?.startsWith('cfg')||document.activeElement?.dataset?.price)return;
+ $('cfgCompany').value=state.config.company;$('cfgWhatsapp').value=state.config.whatsapp;$('cfgAddress').value=state.config.address;$('cfgDeposit').value=state.config.depositPct;$('cfgValidUntil').value=state.config.validUntil;
+ $('priceList').innerHTML=state.config.products.map(p=>`<div class="price-row"><label>${esc(p.name)}</label><input data-price="${p.id}" type="number" min="0" step="0.01" value="${p.price}"></div>`).join('');
+}
+window.editOrder=id=>{const o=state.orders.find(x=>x.id===id);if(!o||isPaused())return;$('orderId').value=o.id;$('customer').value=o.customer;$('phone').value=o.phone;$('product').value=o.productId;$('qty').value=o.qty;$('unitPrice').value=o.unitPrice;$('date').value=o.date;$('time').value=o.time;$('depositPct').value=o.depositPct;$('payment').value=o.payment;$('delivery').value=o.delivery;$('notes').value=o.notes;$('cancelEditBtn').classList.remove('hidden');showTab('new');calc();window.scrollTo({top:0,behavior:'smooth'});};
+window.deleteOrder=id=>{if(isPaused())return;if(confirm('Excluir este pedido?')){state.orders=state.orders.filter(o=>o.id!==id);save();}};
+function showTab(name){document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id==='tab-'+name));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('product').onchange=()=>{$('unitPrice').value=product($('product').value).price;calc();};
+['qty','unitPrice','depositPct'].forEach(id=>$(id).oninput=calc);
+$('orderForm').onsubmit=e=>{e.preventDefault();if(isPaused())return alert('Acesso pausado na demonstração.');
+ const o={id:$('orderId').value||('order-'+Date.now()),sample:false,customer:$('customer').value.trim(),phone:$('phone').value.trim(),productId:$('product').value,qty:+$('qty').value,unitPrice:+$('unitPrice').value,date:$('date').value,time:$('time').value,depositPct:+$('depositPct').value,payment:$('payment').value,delivery:$('delivery').value,notes:$('notes').value.trim()};
+ const i=state.orders.findIndex(x=>x.id===o.id);if(i>=0)state.orders[i]=o;else state.orders.push(o);save();e.target.reset();$('orderId').value='';$('qty').value=1;$('time').value='10:00';$('depositPct').value=state.config.depositPct;$('unitPrice').value=product($('product').value).price;$('cancelEditBtn').classList.add('hidden');calc();showTab('orders');alert('Pedido salvo neste aparelho.');};
+$('cancelEditBtn').onclick=()=>{$('orderForm').reset();$('orderId').value='';$('qty').value=1;$('depositPct').value=state.config.depositPct;$('unitPrice').value=product($('product').value).price;$('cancelEditBtn').classList.add('hidden');calc();};
+$('search').oninput=renderOrders;$('filterDate').onchange=renderOrders;$('clearFilter').onclick=()=>{$('search').value='';$('filterDate').value='';renderOrders();};
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+$('exportCsv').onclick=()=>{const rows=[['Cliente','WhatsApp','Produto','Qtd','Preço unitário','Total','Sinal','Restante','Data','Hora','Entrega','Pagamento','Observações']];
+ state.orders.forEach(o=>{const t=totals(o);rows.push([o.customer,o.phone,product(o.productId).name,o.qty,o.unitPrice,t.total,t.dep,t.balance,o.date,o.time,o.delivery,o.payment,o.notes]);});
+ download('pedidos-pascoa.csv','\ufeff'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';')).join('\n'),'text/csv;charset=utf-8');};
+$('exportBackup').onclick=()=>download('backup-pascoa-encomendas.json',JSON.stringify(state,null,2),'application/json');
+$('importBackup').onchange=e=>{if(isPaused())return;const f=e.target.files[0];if(!f)return;f.text().then(t=>{const data=JSON.parse(t);if(!data.config||!Array.isArray(data.orders))throw new Error('arquivo inválido');state=data;save();alert('Backup importado.');}).catch(()=>alert('Não foi possível importar este backup.'));};
+$('cfgLogo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{state.config.logo=r.result;save();};r.readAsDataURL(f);};
+$('saveConfig').onclick=()=>{state.config.company=$('cfgCompany').value.trim()||'Doces da Ana';state.config.whatsapp=$('cfgWhatsapp').value.trim();state.config.address=$('cfgAddress').value.trim();state.config.depositPct=+$('cfgDeposit').value;state.config.validUntil=$('cfgValidUntil').value;
+ document.querySelectorAll('[data-price]').forEach(i=>{product(i.dataset.price).price=+i.value;});$('depositPct').value=state.config.depositPct;save();alert('Configuração salva neste aparelho.');};
+$('activateBtn').onclick=()=>{if($('activationCode').value.trim().toUpperCase()!=='PASCOA2027')return alert('Código inválido. Na demonstração, use PASCOA2027.');state.config.activated=true;if(isPaused())state.config.validUntil='2027-03-31';save();alert('Demonstração ativada.');};
+$('simulateExpire').onclick=()=>{state.config.validUntil=new Date(Date.now()-86400000).toISOString().slice(0,10);save();};
+$('renewBtn').onclick=()=>{const base=isPaused()?new Date():new Date(state.config.validUntil+'T12:00:00');base.setDate(base.getDate()+30);state.config.validUntil=base.toISOString().slice(0,10);state.config.activated=true;save();};
+$('clearSamples').onclick=()=>{state.orders=state.orders.filter(o=>!o.sample);save();};
+$('restoreSamples').onclick=()=>{state.orders=[...state.orders.filter(o=>!o.sample),...sampleOrders()];save();};
+$('depositPct').value=state.config.depositPct;$('date').value='2027-03-25';
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden');});
+$('installBtn').onclick=async()=>{if(!deferredInstall)return;$('installHelp').classList.remove('hidden');await deferredInstall.prompt();deferredInstall=null;$('installBtn').classList.add('hidden');};
+$('installHelpBtn').onclick=()=>$('installHelp').classList.toggle('hidden');
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+render();
+</script>
+</body>
+</html>
