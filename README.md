@@ -1,6 +1,6 @@
 # Páscoa Encomendas — PWA (teste com código de liberação assinado)
 
-Versão de teste v1.1.1, publicada no GitHub Pages e na Vercel com as mesmas alterações:
+Versão de teste v1.1.2, publicada no GitHub Pages e na Vercel com as mesmas alterações:
 
 - GitHub Pages: https://adilsonsilvanetdev.github.io/pascoa-encomendas-pwa/
 - Vercel: https://pascoa-encomendas-pwa.vercel.app/

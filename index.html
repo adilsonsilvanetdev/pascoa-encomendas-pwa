@@ -7,7 +7,7 @@
 <meta name="description" content="Demonstração instalável de app de encomendas de Páscoa.">
 <meta name="theme-color" content="#5b2c1a">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/logo.jpg" type="image/jpeg">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -38,7 +38,7 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;ove
 <body>
 <div class="wrap">
 <header>
-  <div id="logoBox"><div class="egg">🥚</div></div>
+  <div id="logoBox"><img class="logo" src="icons/logo.jpg" alt="Logomarca"></div>
   <h1 id="companyName">Doces da Ana</h1>
   <p class="sub" id="companySub">Encomendas de Páscoa 2027</p>
   <span class="badge">DEMONSTRAÇÃO — CÓDIGO ASSINADO</span>
@@ -118,7 +118,7 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;ove
   <div class="card">
     <h2>Dados de teste</h2>
     <div class="actions"><button class="btn secondary" id="restoreSamples" type="button">Restaurar pedidos de exemplo</button><button class="btn danger" id="clearSamples" type="button">Apagar só os exemplos</button></div>
-    <p class="small">Versão de teste v1.1.1 — código de liberação assinado — projeto separado, sem relação com o app de encomendas de bolos e doces.</p>
+    <p class="small">Versão de teste v1.1.2 — código de liberação assinado — projeto separado, sem relação com o app de encomendas de bolos e doces.</p>
   </div>
 </section>
 </div>
@@ -183,7 +183,7 @@ function totals(o){const total=o.qty*o.unitPrice,dep=total*o.depositPct/100;retu
 function render(){
  $('companyName').textContent=state.config.company||'Doces da Ana';
  $('companySub').textContent=(state.config.address||'Encomendas de Páscoa 2027');
- $('logoBox').innerHTML=state.config.logo?`<img class="logo" src="${state.config.logo}" alt="Logomarca">`:'<div class="egg">🥚</div>';
+ $('logoBox').innerHTML=state.config.logo?`<img class="logo" src="${state.config.logo}" alt="Logomarca">`:'<img class="logo" src="icons/logo.jpg" alt="Logomarca">';
  const paused=isPaused(),lic=state.config.license,valid=lic.validUntil?new Date(lic.validUntil+'T12:00:00').toLocaleDateString('pt-BR'):'';
  $('activationStatus').className='status'+(paused?' paused':'');
  $('activationStatus').textContent=clockBack?'Acesso pausado: a data do aparelho voltou para trás. Ajuste a data e abra de novo.':(!paused?`Liberado até ${valid}.`:(lic.status==='pausado'?'Acesso Pausado - Contacte a Mytech.IA':(lic.validUntil?`Validade vencida em ${valid}. Dados preservados; peça um código novo para voltar a cadastrar.`:'Aguardando código de liberação da MyTech.IA.')));
