@@ -118,7 +118,7 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;ove
   <div class="card">
     <h2>Dados de teste</h2>
     <div class="actions"><button class="btn secondary" id="restoreSamples" type="button">Restaurar pedidos de exemplo</button><button class="btn danger" id="clearSamples" type="button">Apagar só os exemplos</button></div>
-    <p class="small">Versão de teste v1.1.2 — código de liberação assinado — projeto separado, sem relação com o app de encomendas de bolos e doces.</p>
+    <p class="small">Versão de teste v1.1.3 — código de liberação assinado — projeto separado, sem relação com o app de encomendas de bolos e doces.</p>
   </div>
 </section>
 </div>
@@ -186,7 +186,8 @@ function render(){
  $('logoBox').innerHTML=state.config.logo?`<img class="logo" src="${state.config.logo}" alt="Logomarca">`:'<img class="logo" src="icons/logo.jpg" alt="Logomarca">';
  const paused=isPaused(),lic=state.config.license,valid=lic.validUntil?new Date(lic.validUntil+'T12:00:00').toLocaleDateString('pt-BR'):'';
  $('activationStatus').className='status'+(paused?' paused':'');
- $('activationStatus').textContent=clockBack?'Acesso pausado: a data do aparelho voltou para trás. Ajuste a data e abra de novo.':(!paused?`Liberado até ${valid}.`:(lic.status==='pausado'?'Acesso Pausado - Contacte a Mytech.IA':(lic.validUntil?`Validade vencida em ${valid}. Dados preservados; peça um código novo para voltar a cadastrar.`:'Aguardando código de liberação da MyTech.IA.')));
+ $('activationStatus').style.display=paused?'':'none';
+ $('activationStatus').textContent=clockBack?'Acesso pausado: a data do aparelho voltou para trás. Ajuste a data e abra de novo.':(!paused?'':(lic.status==='pausado'?'Acesso Pausado - Contacte a Mytech.IA':(lic.validUntil?`Validade vencida em ${valid}. Dados preservados; peça um código novo para voltar a cadastrar.`:'Aguardando código de liberação da MyTech.IA.')));
  $('saveBtn').disabled=paused;$('importBackup').disabled=paused;
  const sel=$('product'),current=sel.value;
  sel.innerHTML=state.config.products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.price)}</option>`).join('');
@@ -252,7 +253,7 @@ $('applyLicense').onclick=async()=>{
  state.config.license={status:payload.st,validUntil:payload.va,seq:payload.sq,codeId:payload.id,company:payload.e||''};
  state.config.validUntil=payload.va;state.config.activated=payload.st==='liberado';
  $('licenseCode').value='';save();
- alert(payload.st==='liberado'?('Liberado até '+new Date(payload.va+'T12:00:00').toLocaleDateString('pt-BR')+'.'):'Acesso Pausado - Contacte a Mytech.IA');
+ alert(payload.st==='liberado'?'Acesso liberado.':'Acesso Pausado - Contacte a Mytech.IA');
 };
 $('clearSamples').onclick=()=>{state.orders=state.orders.filter(o=>!o.sample);save();};
 $('restoreSamples').onclick=()=>{state.orders=[...state.orders.filter(o=>!o.sample),...sampleOrders()];save();};
