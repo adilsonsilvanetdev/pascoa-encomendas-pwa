@@ -118,7 +118,7 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;ove
   <div class="card">
     <h2>Dados de teste</h2>
     <div class="actions"><button class="btn secondary" id="restoreSamples" type="button">Restaurar pedidos de exemplo</button><button class="btn danger" id="clearSamples" type="button">Apagar só os exemplos</button></div>
-    <p class="small">Versão de teste v1.1.0 — código de liberação assinado — projeto separado, sem relação com o app de encomendas de bolos e doces.</p>
+    <p class="small">Versão de teste v1.1.1 — código de liberação assinado — projeto separado, sem relação com o app de encomendas de bolos e doces.</p>
   </div>
 </section>
 </div>
@@ -186,7 +186,7 @@ function render(){
  $('logoBox').innerHTML=state.config.logo?`<img class="logo" src="${state.config.logo}" alt="Logomarca">`:'<div class="egg">🥚</div>';
  const paused=isPaused(),lic=state.config.license,valid=lic.validUntil?new Date(lic.validUntil+'T12:00:00').toLocaleDateString('pt-BR'):'';
  $('activationStatus').className='status'+(paused?' paused':'');
- $('activationStatus').textContent=clockBack?'Acesso pausado: a data do aparelho voltou para trás. Ajuste a data e abra de novo.':(!paused?`Liberado até ${valid}.`:(lic.status==='pausado'?'Acesso pausado pela MyTech.IA. Dados preservados; regularize para voltar a cadastrar.':(lic.validUntil?`Validade vencida em ${valid}. Dados preservados; peça um código novo para voltar a cadastrar.`:'Aguardando código de liberação da MyTech.IA.')));
+ $('activationStatus').textContent=clockBack?'Acesso pausado: a data do aparelho voltou para trás. Ajuste a data e abra de novo.':(!paused?`Liberado até ${valid}.`:(lic.status==='pausado'?'Acesso Pausado - Contacte a Mytech.IA':(lic.validUntil?`Validade vencida em ${valid}. Dados preservados; peça um código novo para voltar a cadastrar.`:'Aguardando código de liberação da MyTech.IA.')));
  $('saveBtn').disabled=paused;$('importBackup').disabled=paused;
  const sel=$('product'),current=sel.value;
  sel.innerHTML=state.config.products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.price)}</option>`).join('');
@@ -218,7 +218,7 @@ function showTab(name){document.querySelectorAll('section').forEach(s=>s.classLi
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 $('product').onchange=()=>{$('unitPrice').value=product($('product').value).price;calc();};
 ['qty','unitPrice','depositPct'].forEach(id=>$(id).oninput=calc);
-$('orderForm').onsubmit=e=>{e.preventDefault();if(isPaused())return alert('Acesso pausado na demonstração.');
+$('orderForm').onsubmit=e=>{e.preventDefault();if(isPaused())return alert('Acesso Pausado - Contacte a Mytech.IA');
  const o={id:$('orderId').value||('order-'+Date.now()),sample:false,customer:$('customer').value.trim(),phone:$('phone').value.trim(),productId:$('product').value,qty:+$('qty').value,unitPrice:+$('unitPrice').value,date:$('date').value,time:$('time').value,depositPct:+$('depositPct').value,payment:$('payment').value,delivery:$('delivery').value,notes:$('notes').value.trim()};
  const i=state.orders.findIndex(x=>x.id===o.id);if(i>=0)state.orders[i]=o;else state.orders.push(o);save();e.target.reset();$('orderId').value='';$('qty').value=1;$('time').value='10:00';$('depositPct').value=state.config.depositPct;$('unitPrice').value=product($('product').value).price;$('cancelEditBtn').classList.add('hidden');calc();showTab('orders');alert('Pedido salvo neste aparelho.');};
 $('cancelEditBtn').onclick=()=>{$('orderForm').reset();$('orderId').value='';$('qty').value=1;$('depositPct').value=state.config.depositPct;$('unitPrice').value=product($('product').value).price;$('cancelEditBtn').classList.add('hidden');calc();};
@@ -252,7 +252,7 @@ $('applyLicense').onclick=async()=>{
  state.config.license={status:payload.st,validUntil:payload.va,seq:payload.sq,codeId:payload.id,company:payload.e||''};
  state.config.validUntil=payload.va;state.config.activated=payload.st==='liberado';
  $('licenseCode').value='';save();
- alert(payload.st==='liberado'?('Liberado até '+new Date(payload.va+'T12:00:00').toLocaleDateString('pt-BR')+'.'):'Acesso pausado por código da MyTech.IA. Dados preservados.');
+ alert(payload.st==='liberado'?('Liberado até '+new Date(payload.va+'T12:00:00').toLocaleDateString('pt-BR')+'.'):'Acesso Pausado - Contacte a Mytech.IA');
 };
 $('clearSamples').onclick=()=>{state.orders=state.orders.filter(o=>!o.sample);save();};
 $('restoreSamples').onclick=()=>{state.orders=[...state.orders.filter(o=>!o.sample),...sampleOrders()];save();};
