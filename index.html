@@ -41,7 +41,7 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;ove
   <div id="logoBox"><div class="egg">🥚</div></div>
   <h1 id="companyName">Doces da Ana</h1>
   <p class="sub" id="companySub">Encomendas de Páscoa 2027</p>
-  <span class="badge">DEMONSTRAÇÃO PARA TESTE</span>
+  <span class="badge">DEMONSTRAÇÃO — CÓDIGO ASSINADO</span>
   <div id="activationStatus" class="status"></div>
   <div class="actions">
     <button id="installBtn" class="btn hidden" type="button">Instalar app no celular</button>
@@ -105,16 +105,20 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;ove
     <div class="actions"><button class="btn" id="saveConfig" type="button">Salvar configuração</button></div>
   </div>
   <div class="card">
-    <h2>Ativação — somente demonstração</h2>
-    <p class="notice">Código de teste: <b>PASCOA2027</b>. Nesta versão ele é apenas simulado no aparelho e não bloqueia de verdade quem deixar de pagar. O bloqueio real exige a versão com nuvem.</p>
-    <label>Código de ativação</label><input id="activationCode" placeholder="Digite PASCOA2027">
-    <div class="actions"><button class="btn" id="activateBtn" type="button">Ativar</button><button class="btn secondary" id="simulateExpire" type="button">Simular vencimento</button></div>
-    <p class="small">A cliente não prorroga a validade nesta tela. Quando pausado, a demonstração permite consultar e exportar, mas bloqueia cadastrar, editar e importar.</p>
+    <h2>ADM — Liberação assinada</h2>
+    <p class="notice">A liberação é feita por um <b>código assinado gerado pela MyTech.IA</b>, ligado a esta instalação e com validade dentro do código. A cliente não consegue inventar nem prorrogar o código nesta tela.</p>
+    <label>Código desta instalação (enviar para a MyTech.IA gerar a liberação)</label>
+    <div class="grid"><input id="installationId" readonly><button class="btn secondary" id="copyInstallation" type="button">Copiar código da instalação</button></div>
+    <p class="small" id="licenseDetail"></p>
+    <label>Código de liberação recebido</label>
+    <textarea id="licenseCode" placeholder="Cole aqui o código MT1.... recebido da MyTech.IA"></textarea>
+    <div class="actions"><button class="btn" id="applyLicense" type="button">Aplicar código de liberação</button></div>
+    <p class="small">Sem código válido, ou com a validade vencida/pausada, o app permite consultar e exportar, mas bloqueia cadastrar, editar e importar. A pausa automática acontece no vencimento; liberação nova é um código novo.</p>
   </div>
   <div class="card">
     <h2>Dados de teste</h2>
     <div class="actions"><button class="btn secondary" id="restoreSamples" type="button">Restaurar pedidos de exemplo</button><button class="btn danger" id="clearSamples" type="button">Apagar só os exemplos</button></div>
-    <p class="small">Versão de teste v1.0.1 — projeto separado, sem relação com o app de encomendas de bolos e doces.</p>
+    <p class="small">Versão de teste v1.1.0 — código de liberação assinado — projeto separado, sem relação com o app de encomendas de bolos e doces.</p>
   </div>
 </section>
 </div>
@@ -154,21 +158,35 @@ function sampleOrders(){return [
 ].map((a,i)=>({id:'sample-'+(i+1),sample:true,customer:a[0],phone:a[1],productId:a[2],qty:a[3],unitPrice:defaultProducts.find(p=>p.id===a[2]).price,date:a[4],time:a[5],depositPct:50,payment:'Pix',delivery:'Retirada',notes:a[6]}));}
 let state;
 try{state=JSON.parse(localStorage.getItem(KEY));}catch(e){}
-if(!state||!state.config){state={config:{company:'Doces da Ana',whatsapp:'',address:'',logo:'',depositPct:50,validUntil:'2027-03-31',activated:true,products:defaultProducts},orders:sampleOrders()};}
+if(!state||!state.config){state={config:{company:'Doces da Ana',whatsapp:'',address:'',logo:'',depositPct:50,validUntil:'',activated:false,products:defaultProducts},orders:sampleOrders()};}
+
+// --- Licença assinada (v1.1.0) ---
+const LICENSE_PUBLIC_JWK={"kty": "EC", "crv": "P-256", "x": "v_ASe7Hw4yrmZto0zEf7LS_DZ5uTziEXsje09UgPwck", "y": "wQJkwCLQreDEr0-AvYkxHGFuHYKvtZJqdnmC29xft5M"};
+function newInstallationId(){const a=new Uint8Array(6);crypto.getRandomValues(a);return 'INST-'+[...a].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();}
+if(!state.config.installationId)state.config.installationId=newInstallationId();
+if(!state.config.license)state.config.license={status:'aguardando',validUntil:'',seq:0,codeId:'',company:''};
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+let clockBack=false;
+if(state.config.lastSeen && todayStr()<state.config.lastSeen)clockBack=true;
+if(!state.config.lastSeen || todayStr()>state.config.lastSeen)state.config.lastSeen=todayStr();
+state.config.validUntil=state.config.license.validUntil||'';
+state.config.activated=state.config.license.status==='liberado';
+try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+
 const $=id=>document.getElementById(id);
 const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const product=id=>state.config.products.find(p=>p.id===id)||{name:'Produto removido',price:0};
-const isPaused=()=>!state.config.activated || new Date(state.config.validUntil+'T23:59:59')<new Date();
+const isPaused=()=>clockBack || state.config.license.status!=='liberado' || !state.config.license.validUntil || state.config.license.validUntil<todayStr();
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render();}
 function totals(o){const total=o.qty*o.unitPrice,dep=total*o.depositPct/100;return{total,dep,balance:total-dep};}
 function render(){
  $('companyName').textContent=state.config.company||'Doces da Ana';
  $('companySub').textContent=(state.config.address||'Encomendas de Páscoa 2027');
  $('logoBox').innerHTML=state.config.logo?`<img class="logo" src="${state.config.logo}" alt="Logomarca">`:'<div class="egg">🥚</div>';
- const paused=isPaused(),valid=new Date(state.config.validUntil+'T12:00:00').toLocaleDateString('pt-BR');
+ const paused=isPaused(),lic=state.config.license,valid=lic.validUntil?new Date(lic.validUntil+'T12:00:00').toLocaleDateString('pt-BR'):'';
  $('activationStatus').className='status'+(paused?' paused':'');
- $('activationStatus').textContent=paused?`Acesso pausado na demonstração. Dados preservados; regularize para voltar a cadastrar.`:`Demonstração ativa até ${valid}.`;
+ $('activationStatus').textContent=clockBack?'Acesso pausado: a data do aparelho voltou para trás. Ajuste a data e abra de novo.':(!paused?`Liberado até ${valid}.`:(lic.status==='pausado'?'Acesso pausado pela MyTech.IA. Dados preservados; regularize para voltar a cadastrar.':(lic.validUntil?`Validade vencida em ${valid}. Dados preservados; peça um código novo para voltar a cadastrar.`:'Aguardando código de liberação da MyTech.IA.')));
  $('saveBtn').disabled=paused;$('importBackup').disabled=paused;
  const sel=$('product'),current=sel.value;
  sel.innerHTML=state.config.products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${money(p.price)}</option>`).join('');
@@ -190,8 +208,8 @@ function renderProduction(){
  return `<h3>${new Date(d+'T12:00:00').toLocaleDateString('pt-BR')} — ${total} unidade(s)</h3><table><tr><th>Produto</th><th class="right">Qtd.</th></tr>${rows}</table>`;}).join(''):'<p class="small">Sem pedidos para produzir.</p>';
 }
 function renderConfig(){
- if(document.activeElement?.id?.startsWith('cfg')||document.activeElement?.dataset?.price)return;
- $('cfgCompany').value=state.config.company;$('cfgWhatsapp').value=state.config.whatsapp;$('cfgAddress').value=state.config.address;$('cfgDeposit').value=state.config.depositPct;$('cfgValidUntil').value=state.config.validUntil;
+ if(document.activeElement?.id?.startsWith('cfg')||document.activeElement?.id==='licenseCode'||document.activeElement?.dataset?.price)return;
+ $('cfgCompany').value=state.config.company;$('cfgWhatsapp').value=state.config.whatsapp;$('cfgAddress').value=state.config.address;$('cfgDeposit').value=state.config.depositPct;$('cfgValidUntil').value=state.config.license.validUntil||'';$('installationId').value=state.config.installationId;$('licenseDetail').textContent='Status: '+(state.config.license.status==='liberado'?'liberado':state.config.license.status==='pausado'?'pausado':'aguardando código')+(state.config.license.validUntil?' • Validade: '+new Date(state.config.license.validUntil+'T12:00:00').toLocaleDateString('pt-BR'):'')+(state.config.license.company?' • Empresa no código: '+state.config.license.company:'');
  $('priceList').innerHTML=state.config.products.map(p=>`<div class="price-row"><label>${esc(p.name)}</label><input data-price="${p.id}" type="number" min="0" step="0.01" value="${p.price}"></div>`).join('');
 }
 window.editOrder=id=>{const o=state.orders.find(x=>x.id===id);if(!o||isPaused())return;$('orderId').value=o.id;$('customer').value=o.customer;$('phone').value=o.phone;$('product').value=o.productId;$('qty').value=o.qty;$('unitPrice').value=o.unitPrice;$('date').value=o.date;$('time').value=o.time;$('depositPct').value=o.depositPct;$('payment').value=o.payment;$('delivery').value=o.delivery;$('notes').value=o.notes;$('cancelEditBtn').classList.remove('hidden');showTab('new');calc();window.scrollTo({top:0,behavior:'smooth'});};
@@ -210,12 +228,32 @@ $('exportCsv').onclick=()=>{const rows=[['Cliente','WhatsApp','Produto','Qtd','P
  state.orders.forEach(o=>{const t=totals(o);rows.push([o.customer,o.phone,product(o.productId).name,o.qty,o.unitPrice,t.total,t.dep,t.balance,o.date,o.time,o.delivery,o.payment,o.notes]);});
  download('pedidos-pascoa.csv','\ufeff'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';')).join('\n'),'text/csv;charset=utf-8');};
 $('exportBackup').onclick=()=>download('backup-pascoa-encomendas.json',JSON.stringify(state,null,2),'application/json');
-$('importBackup').onchange=e=>{if(isPaused())return;const f=e.target.files[0];if(!f)return;f.text().then(t=>{const data=JSON.parse(t);if(!data.config||!Array.isArray(data.orders))throw new Error('arquivo inválido');state=data;save();alert('Backup importado.');}).catch(()=>alert('Não foi possível importar este backup.'));};
+$('importBackup').onchange=e=>{if(isPaused())return;const f=e.target.files[0];if(!f)return;f.text().then(t=>{const data=JSON.parse(t);if(!data.config||!Array.isArray(data.orders))throw new Error('arquivo inválido');const keep={installationId:state.config.installationId,license:state.config.license,lastSeen:state.config.lastSeen};state=data;Object.assign(state.config,keep);state.config.validUntil=keep.license.validUntil||'';state.config.activated=keep.license.status==='liberado';save();alert('Backup importado. A liberação desta instalação foi mantida.');}).catch(()=>alert('Não foi possível importar este backup.'));};
 $('cfgLogo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{state.config.logo=r.result;save();};r.readAsDataURL(f);};
 $('saveConfig').onclick=()=>{state.config.company=$('cfgCompany').value.trim()||'Doces da Ana';state.config.whatsapp=$('cfgWhatsapp').value.trim();state.config.address=$('cfgAddress').value.trim();state.config.depositPct=+$('cfgDeposit').value;
  document.querySelectorAll('[data-price]').forEach(i=>{product(i.dataset.price).price=+i.value;});$('depositPct').value=state.config.depositPct;save();alert('Configuração salva neste aparelho.');};
-$('activateBtn').onclick=()=>{if($('activationCode').value.trim().toUpperCase()!=='PASCOA2027')return alert('Código inválido. Na demonstração, use PASCOA2027.');state.config.activated=true;if(isPaused())state.config.validUntil='2027-03-31';save();alert('Demonstração ativada.');};
-$('simulateExpire').onclick=()=>{state.config.validUntil=new Date(Date.now()-86400000).toISOString().slice(0,10);save();};
+function b64urlToBytes(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const bin=atob(t);return Uint8Array.from(bin,c=>c.charCodeAt(0));}
+$('copyInstallation').onclick=async()=>{try{await navigator.clipboard.writeText(state.config.installationId);alert('Código da instalação copiado: '+state.config.installationId);}catch(e){$('installationId').select();document.execCommand('copy');alert('Código da instalação: '+state.config.installationId);}};
+$('applyLicense').onclick=async()=>{
+ const code=$('licenseCode').value.trim().replace(/\s+/g,'');
+ const parts=code.split('.');
+ if(parts.length!==3||parts[0]!=='MT1')return alert('Código inválido. Cole o código completo recebido da MyTech.IA, começando com MT1.');
+ let payload;
+ try{payload=JSON.parse(new TextDecoder().decode(b64urlToBytes(parts[1])));}catch(e){return alert('Código inválido ou incompleto.');}
+ try{
+  const key=await crypto.subtle.importKey('jwk',LICENSE_PUBLIC_JWK,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,b64urlToBytes(parts[2]),new TextEncoder().encode(parts[0]+'.'+parts[1]));
+  if(!ok)return alert('Assinatura inválida. Este código não foi gerado pela MyTech.IA ou foi alterado.');
+ }catch(e){return alert('Não foi possível conferir a assinatura neste aparelho.');}
+ if(payload.i!==state.config.installationId)return alert('Este código foi gerado para outra instalação ('+payload.i+'). Peça um código para '+state.config.installationId+'.');
+ if(!['liberado','pausado'].includes(payload.st)||!/^\d{4}-\d{2}-\d{2}$/.test(payload.va||''))return alert('Código inválido: status ou validade fora do padrão.');
+ if(payload.id===state.config.license.codeId)return alert('Este código já está aplicado nesta instalação.');
+ if(!(payload.sq>state.config.license.seq))return alert('Este código é antigo e não substitui a liberação atual. Peça um código novo.');
+ state.config.license={status:payload.st,validUntil:payload.va,seq:payload.sq,codeId:payload.id,company:payload.e||''};
+ state.config.validUntil=payload.va;state.config.activated=payload.st==='liberado';
+ $('licenseCode').value='';save();
+ alert(payload.st==='liberado'?('Liberado até '+new Date(payload.va+'T12:00:00').toLocaleDateString('pt-BR')+'.'):'Acesso pausado por código da MyTech.IA. Dados preservados.');
+};
 $('clearSamples').onclick=()=>{state.orders=state.orders.filter(o=>!o.sample);save();};
 $('restoreSamples').onclick=()=>{state.orders=[...state.orders.filter(o=>!o.sample),...sampleOrders()];save();};
 $('depositPct').value=state.config.depositPct;$('date').value='2027-03-25';
